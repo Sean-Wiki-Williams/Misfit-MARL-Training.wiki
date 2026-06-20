@@ -1,84 +1,28 @@
-ReinforcePolicy — Home
-Welcome to the official documentation for the ReinforcePolicy reinforcement‑learning agent.
-This wiki includes setup instructions, API documentation, theory explanations, examples, and upgrade paths.
+# 🤖 Reinforcement Learning Algorithm Library
 
-📚 Contents
-[[Getting Started]]
+Welcome to the documentation wiki for our Reinforcement Learning (RL) core module repository. This library houses modular, production-ready reference implementations of classic RL architectures written in PyTorch. 
 
-[[ReinforcePolicy Class Documentation]]
+---
 
-[[Theory Overview]]
+## 🗺️ Library Directory
 
-[[Design Decisions]]
+Select a module below to view its complete algorithmic overview, mathematical foundation, API reference, and integration blueprints.
 
-[[Limitations]]
+| Algorithm | Type | Primary Strengths | Best Used For |
+| :--- | :--- | :--- | :--- |
+| **[`ReinforcePolicy`](./ReinforcePolicy-Documentation)** | Policy Gradient (Monte Carlo) | High stability via advantage normalization & explicit exploration tracking via entropy. | Environments with discrete action spaces requiring direct policy optimization. |
+| **[`DQN_Logic`](./DQN_Logic-Documentation)** | Value-Based (Deep Q-Network) | Sample efficiency via Experience Replay & structural stability using a decoupled Target Network. | Complex discrete environments where caching past historical transitions improves convergence. |
 
-[[Upgrade Paths]]
+---
 
-[[Examples and Tutorials]]
+## 🛠️ Global Framework Paradigms
 
-[[FAQ]]
+Across both architectures, several unified design choices are maintained to ensure complete plug-and-play compatibility within your training pipelines:
 
-GitHub Wiki automatically turns [[Page Name]] into a link.
-Create pages with these exact names to activate the links.
+### 1. Unified State Processing
+Both models feature an internal `_flatten_state()` pipeline. This ensures that whether your environment outputs a structured matrix, a multi-dimensional sensory array, or a flat feature vector, the input is safely cast into a 1D `float32` NumPy array before being passed to the PyTorch linear layers.
 
-🚀 Quick Start
-Install Dependencies
-bash
-pip install torch numpy
-Basic Usage
-python
-from reinforce_policy import ReinforcePolicy
-import gym
-
-env = gym.make("CartPole-v1")
-policy = ReinforcePolicy(state_size=4, action_space=2)
-
-for episode in range(500):
-    state = env.reset()
-    done = False
-
-    while not done:
-        action = policy.get_action(state)
-        next_state, reward, done, _ = env.step(action)
-        policy.remember_reward(reward)
-        state = next_state
-
-    did_learn, loss = policy.learn()
-    print(f"Episode {episode}, Loss: {loss:.4f}")
-🧠 Algorithm Summary
-The agent maximizes expected return:
-
-Code
-J(θ) = E[G_t · log π_θ(a_t | s_t)]
-Where:
-
-G_t — discounted return
-
-π_θ — policy network
-
-Entropy encourages exploration
-
-Returns are normalized to reduce variance
-
-📦 Recommended Repository Structure
-Code
-/docs
-    Home.md
-    ReinforcePolicy.md
-/src
-    reinforce_policy.py
-/examples
-    train_cartpole.py
-🛠️ Contributing
-Contributions are welcome. Ideas include:
-
-Adding a value network (A2C)
-
-Implementing PPO
-
-Adding continuous‑action support
-
-Multi‑agent examples
-
-TensorBoard logging
+### 2. Automatic Hardware Acceleration
+You do not need to manually configure device casting. Upon initialization, both classes instantly probe your system runtime to leverage hardware acceleration:
+```python
+self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
