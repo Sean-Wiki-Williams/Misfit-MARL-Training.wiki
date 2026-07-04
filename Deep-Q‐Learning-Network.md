@@ -137,29 +137,14 @@ self.optimizer.step()
 ---
 
 ## Step 8 — Periodically Sync Online → Target Network
+```
+# target network update
+self.learn_step_counter += 1
+if self.learn_step_counter % self.target_update_steps == 0:
+   self.target_model.load_state_dict(self.model.state_dict())
+   self.target_model.eval()
+```
 
 This stabilizes learning by ensuring the target network lags behind the online network.
 
 ---
-
-# Suggested GitHub Wiki Structure
-
-If you want to break this into multiple wiki pages, here’s a clean structure:
-
-- **Overview of DQN**
-- **Replay Buffer & Target Network**
-- **Execution Flow**
-- **Training Loop Explained**
-- **Code Reference**
-- **Common Pitfalls & Tips**
-
----
-
-If you want, I can also generate:
-
-- A **diagram** of your Double‑DQN architecture  
-- A **sidebar navigation structure** for your GitHub Wiki  
-- A **README‑ready version**  
-- A **GitHub Pages‑styled HTML version**
-
-Just tell me what direction you want to take this.
